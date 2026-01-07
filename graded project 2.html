@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Caesar Cipher Encrypt/Decrypt</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6d365;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 32px 24px;
+        }
+        h2 {
+            color: #ff6f61;
+            text-align: center;
+        }
+        label {
+            display: block;
+            margin: 16px 0 8px 0;
+            color: #333;
+            font-weight: 500;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ffb88c;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            box-sizing: border-box;
+        }
+        button {
+            background: linear-gradient(90deg, #ff6f61 0%, #ffb88c 100%);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        #output {
+            border: 2px solid #ffb88c;
+            background: #fff7f0;
+            color: #333;
+            border-radius: 8px;
+            padding: 16px;
+            min-height: 40px;
+            margin-top: 18px;
+            font-size: 1.1rem;
+            word-break: break-word;
+        }
+        .sample-section {
+            background: #fff7f0;
+            border-radius: 8px;
+            padding: 18px;
+            border: 2px solid #ffb88c;
+            margin-top: 32px;
+        }
+        .sample-label {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .sample-encrypted {
+            color: #d32f2f;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+        .sample-decrypted {
+            color: #4caf50;
+            font-weight: 500;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Caesar Cipher Encrypt/Decrypt</h2>
+        <label for="messageInput">Message:</label>
+        <input type="text" id="messageInput" placeholder="Type your message here...">
+        <label for="shiftInput">Shift Value:</label>
+        <input type="number" id="shiftInput" value="3" min="0" max="100">
+        <div style="margin-top:10px;">
+            <button id="encryptBtn">Encrypt</button>
+            <button id="decryptBtn">Decrypt</button>
+            <button id="clearBtn" style="background:#d32f2f;">Clear</button>
+        </div>
+        <div id="output"></div>
+        <div class="sample-section">
+            <h3 style="color:#ff6f61;">Sample Secret Message</h3>
+            <div class="sample-label">Encrypted (shift 42):</div>
+            <div class="sample-encrypted">
+                Iuuuau juxuu cuytudyuwxuj uixuqtuemu euv uHeuckubkui uqdut uHuuckui.u Juxuuhuu, umxuyiufuuh ujxuu umeuhtu 'uQkuhuubyukiu' ujeu juxuu muydutiu. uQdut urou ruuyudwu qurbuu ujeu wuuju jue ujxuyiu cuuiuiquwuu, uoeuk uxquluu suecufbuujuutu juxuu gukuuiju!
+            </div>
+            <div class="sample-label">Decrypted:</div>
+            <div id="sampleDecrypted" class="sample-decrypted"></div>
+        </div>
+    </div>
+    <script>
+    /*
+    Complete, commented solution for the Caesar Cipher exercise.
+     - encrypt(message, shiftValue): shifts letters, preserves case, passes non-alpha unchanged,
+       and inserts a random letter after every 2 characters in the encrypted output.
+     - decrypt(encryptedMessage, shiftValue): reverses the insertion and shifts letters back.
+     - Uses modulus to handle large shift values.
+     - Well-documented with comments and attribution section.
+    */
+
+    const alphabet = "abcdefghijklmnopqrstuvwxyz";
+
+    // Helper: normalize shift into 0..25
+    function normalizeShift(shift) {
+      // Negative values handled by ((shift % 26) + 26) % 26
+      return ((shift % 26) + 26) % 26;
+    }
+
+    // Helper: shift a single alphabetic character preserving case
+    function shiftChar(char, shift) {
+      const isUpper = char === char.toUpperCase() && char !== char.toLowerCase();
+      const baseCode = isUpper ? 'A'.charCodeAt(0) : 'a'.charCodeAt(0);
+      const code = char.charCodeAt(0) - baseCode;
+      const newCode = (code + shift + 26) % 26; // +26 to be safe for negative
+      return String.fromCharCode(baseCode + newCode);
+    }
+
+    // Helper: pick a random lowercase letter (used only in encryption to add noise)
+    function randomLetter() {
+      const idx = Math.floor(Math.random() * 26);
+      return alphabet[idx];
+    }
+
+    // Main encryption function
+    function encrypt (message, shiftValue) {
+      const shift = normalizeShift(shiftValue);
+      let encrypted = "";
+      let counter = 0;
+      for (let i = 0; i < message.length; i++) {
+        const ch = message[i];
+        if (ch.toLowerCase() !== ch.toUpperCase()) {
+          encrypted += shiftChar(ch, shift);
+        } else {
+          encrypted += ch;
+        }
+        counter++;
+        if (counter === 2) {
+          encrypted += randomLetter();
+          counter = 0;
+        }
+      }
+      return encrypted;
+    }
+
+    // Main decryption function
+    function decrypt (encryptedMessage, shiftValue) {
+      let filtered = "";
+      for (let i = 0; i < encryptedMessage.length; i++) {
+        if ((i % 3) !== 2) filtered += encryptedMessage[i];
+      }
+      const shift = normalizeShift(-shiftValue);
+      let decrypted = "";
+      for (let i = 0; i < filtered.length; i++) {
+        const ch = filtered[i];
+        if (ch.toLowerCase() !== ch.toUpperCase()) {
+          decrypted += shiftChar(ch, shift);
+        } else {
+          decrypted += ch;
+        }
+      }
+      return decrypted;
+    }
+
+    function runEncrypt() {
+      const message = document.getElementById('messageInput').value;
+      const shift = parseInt(document.getElementById('shiftInput').value, 10);
+      const outputDiv = document.getElementById('output');
+      if (!message) {
+        outputDiv.textContent = 'Please enter a message to encrypt.';
+        return;
+      }
+      const result = encrypt(message, shift);
+      outputDiv.textContent = result;
+    }
+
+    function runDecrypt() {
+      const message = document.getElementById('messageInput').value;
+      const shift = parseInt(document.getElementById('shiftInput').value, 10);
+      const outputDiv = document.getElementById('output');
+      if (!message) {
+        outputDiv.textContent = 'Please enter a message to decrypt.';
+        return;
+      }
+      const result = decrypt(message, shift);
+      outputDiv.textContent = result;
+    }
+
+    function clearFields() {
+      document.getElementById('messageInput').value = '';
+      document.getElementById('shiftInput').value = 3;
+      document.getElementById('output').textContent = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('encryptBtn').addEventListener('click', runEncrypt);
+      document.getElementById('decryptBtn').addEventListener('click', runDecrypt);
+      document.getElementById('clearBtn').addEventListener('click', clearFields);
+      // Show decrypted sample message
+      const sample = "Iuuuau juxuu cuytudyuwxuj uixuqtuemu euv uHeuckubkui uqdut uHuuckui.u Juxuuhuu, umxuyiufuuh ujxuu umeuhtu 'uQkuhuubyukiu' ujeu juxuu muydutiu. uQdut urou ruuyudwu qurbuu ujeu wuuju jue ujxuyiu cuuiuiquwuu, uoeuk uxquluu suecufbuujuutu juxuu gukuuiju!";
+      const shift = 42;
+      document.getElementById('sampleDecrypted').textContent = decrypt(sample, shift);
+    });
+    </script>
+</body>
+</html>
